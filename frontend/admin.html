@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - SPA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --secondary: #8b0000;
+            --accent: #d4af37;
+            --success: #276749;
+            --error: #c53030;
+            --bg-cream: #faf6f1;
+            --bg-warm: #f7f2ed;
+            --text-dark: #1a202c;
+            --text-medium: #4a5568;
+            --text-light: #718096;
+            --card-bg: #ffffff;
+            --border: #e2d6c8;
+            --shadow: 0 4px 20px rgba(26, 54, 93, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg-cream);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 16px; }
+
+        .logo-small {
+            width: 50px; height: 50px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--accent);
+        }
+
+        .logo-small svg { width: 30px; height: 30px; fill: var(--accent); }
+
+        .header-title h1 { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+        .header-title p { opacity: 0.8; font-size: 0.85rem; }
+
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn svg { width: 16px; height: 16px; }
+        .btn-primary { background: var(--accent); color: var(--primary); }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-secondary { background: rgba(255,255,255,0.2); color: white; }
+        .btn-danger { background: var(--error); color: white; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-icon {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 10px;
+        }
+
+        .stat-icon svg { width: 24px; height: 24px; }
+        .stat-icon.blue { background: rgba(44, 82, 130, 0.1); color: var(--primary); }
+        .stat-icon.green { background: rgba(39, 103, 73, 0.1); color: var(--success); }
+        .stat-icon.gold { background: rgba(212, 175, 55, 0.2); color: #b7791f; }
+        .stat-icon.red { background: rgba(197, 48, 48, 0.1); color: var(--error); }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label { color: var(--text-light); font-size: 0.85rem; }
+
+        .table-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--primary); }
+
+        .search-box {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg-warm);
+            padding: 8px 14px;
+            border-radius: 25px;
+        }
+
+        .search-box input {
+            border: none; background: transparent;
+            font-size: 0.9rem; width: 180px; outline: none;
+            font-family: inherit;
+        }
+
+        .search-box svg { width: 16px; height: 16px; color: var(--text-light); }
+
+        .table-container { overflow-x: auto; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 16px; text-align: left; }
+
+        th {
+            background: var(--bg-warm);
+            font-weight: 600;
+            color: var(--text-medium);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+
+        td { border-bottom: 1px solid var(--border); }
+        tr:hover td { background: var(--bg-warm); }
+
+        .student-info { display: flex; align-items: center; gap: 10px; }
+
+        .student-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600; font-size: 0.85rem;
+        }
+
+        .student-name { font-weight: 600; }
+        .student-email { font-size: 0.8rem; color: var(--text-light); }
+
+        .score-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .score-badge.excellent { background: rgba(39, 103, 73, 0.1); color: var(--success); }
+        .score-badge.good { background: rgba(212, 175, 55, 0.2); color: #b7791f; }
+        .score-badge.needs-work { background: rgba(197, 48, 48, 0.1); color: var(--error); }
+
+        .empty-state { text-align: center; padding: 50px 20px; }
+        .empty-state h3 { font-family: 'Playfair Display', serif; color: var(--primary); margin-bottom: 8px; }
+        .empty-state p { color: var(--text-medium); }
+
+        .login-section {
+            max-width: 400px;
+            margin: 80px auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .login-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .login-section > p { color: var(--text-medium); margin-bottom: 24px; }
+
+        .form-group { margin-bottom: 16px; text-align: left; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 6px; }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus { outline: none; border-color: var(--primary); }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .error-msg { color: var(--error); font-size: 0.85rem; margin-top: 10px; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-title { font-family: 'Playfair Display', serif; color: var(--primary); }
+        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+
+        .export-options { display: flex; flex-direction: column; gap: 10px; }
+
+        .export-option {
+            padding: 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .export-option:hover { border-color: var(--primary); background: var(--bg-warm); }
+        .export-option svg { width: 20px; height: 20px; color: var(--primary); }
+        .export-option strong { display: block; }
+        .export-option span { font-size: 0.8rem; color: var(--text-light); }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 600px) {
+            .admin-header { padding: 16px; }
+            .header-title h1 { font-size: 1.2rem; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .search-box input { width: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login -->
+    <section id="loginSection" class="login-section">
+        <h2>Painel Administrativo</h2>
+        <p>Acesso restrito aos professores do SPA</p>
+        <form onsubmit="handleAdminLogin(event)">
+            <div class="form-group">
+                <label>Usuário</label>
+                <input type="text" id="adminUser" placeholder="admin" required>
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="adminPass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="login-btn">Entrar</button>
+            <p id="loginError" class="error-msg hidden"></p>
+        </form>
+        <p style="margin-top: 20px; font-size: 0.8rem; color: var(--text-light);">
+            Usuário: <strong>admin</strong> | Senha: <strong>spa2024</strong>
+        </p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashboardSection" class="hidden">
+        <header class="admin-header">
+            <div class="header-left">
+                <div class="logo-small">
+                    <svg viewBox="0 0 100 100"><path d="M50 5 L95 30 L95 70 L50 95 L5 70 L5 30 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M50 20 L50 80 M30 35 L70 35 M25 50 L75 50" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="8" fill="currentColor"/></svg>
+                </div>
+                <div class="header-title">
+                    <h1>Painel Administrativo</h1>
+                    <p>Seminário Presbiteriano da Amazônia</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showExportModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Exportar
+                </button>
+                <button class="btn btn-secondary" onclick="refreshData()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                    Atualizar
+                </button>
+                <button class="btn btn-danger" onclick="handleAdminLogout()">Sair</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                    </div>
+                    <div id="totalStudents" class="stat-value">0</div>
+                    <div class="stat-label">Total de Alunos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+                    </div>
+                    <div id="avgScore" class="stat-value">0%</div>
+                    <div class="stat-label">Média Geral</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon gold">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+                    </div>
+                    <div id="topScore" class="stat-value">0</div>
+                    <div class="stat-label">Maior Nota</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <div id="avgTime" class="stat-value">0min</div>
+                    <div class="stat-label">Tempo Médio</div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <h2 class="table-title">Resultados dos Alunos</h2>
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                        <input type="text" id="searchInput" placeholder="Buscar aluno..." oninput="filterResults()">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th onclick="sortTable('name')">Aluno</th>
+                                <th onclick="sortTable('score')">Nota</th>
+                                <th onclick="sortTable('percentage')">%</th>
+                                <th onclick="sortTable('time')">Tempo</th>
+                                <th onclick="sortTable('date')">Data</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="emptyState" class="empty-state hidden">
+                    <h3>Nenhum resultado encontrado</h3>
+                    <p>Os resultados aparecerão aqui quando os alunos completarem a prova.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Export Modal -->
+    <div id="exportModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Exportar Resultados</h3>
+                <button class="modal-close" onclick="closeExportModal()">&times;</button>
+            </div>
+            <div class="export-options">
+                <div class="export-option" onclick="exportCSV()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                    <div><strong>CSV</strong><span>Planilha Excel</span></div>
+                </div>
+                <div class="export-option" onclick="exportJSON()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                    <div><strong>JSON</strong><span>Dados estruturados</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin credentials
+        const ADMIN_USER = 'admin';
+        const ADMIN_PASS = 'spa2024';
+
+        let allResults = [];
+        let sortDirection = {};
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+
+            if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('dashboardSection').classList.remove('hidden');
+                loadResults();
+            } else {
+                document.getElementById('loginError').textContent = 'Usuário ou senha incorretos';
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function handleAdminLogout() {
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+        }
+
+        function loadResults() {
+            allResults = JSON.parse(localStorage.getItem('spa_exam_results') || '[]');
+            updateStats();
+            renderTable();
+        }
+
+        function refreshData() {
+            loadResults();
+            alert('Dados atualizados!');
+        }
+
+        function updateStats() {
+            const total = allResults.length;
+            document.getElementById('totalStudents').textContent = total;
+
+            if (total > 0) {
+                const avgPercentage = Math.round(allResults.reduce((sum, r) => sum + r.percentage, 0) / total);
+                const topScore = Math.max(...allResults.map(r => r.score));
+                const avgTime = Math.round(allResults.reduce((sum, r) => sum + (r.timeUsed || 0), 0) / total / 60);
+
+                document.getElementById('avgScore').textContent = avgPercentage + '%';
+                document.getElementById('topScore').textContent = topScore + '/16';
+                document.getElementById('avgTime').textContent = avgTime + 'min';
+            } else {
+                document.getElementById('avgScore').textContent = '0%';
+                document.getElementById('topScore').textContent = '0/16';
+                document.getElementById('avgTime').textContent = '0min';
+            }
+        }
+
+        function renderTable(results = allResults) {
+            const tbody = document.getElementById('resultsTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (results.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = results.map(r => {
+                const initials = r.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                const badgeClass = r.percentage >= 80 ? 'excellent' : r.percentage >= 60 ? 'good' : 'needs-work';
+                const timeUsed = r.timeUsed ? Math.round(r.timeUsed / 60) + 'min' : '-';
+                const date = new Date(r.timestamp).toLocaleDateString('pt-BR');
+                const time = new Date(r.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="student-info">
+                                <div class="student-avatar">${initials}</div>
+                                <div>
+                                    <div class="student-name">${r.name}</div>
+                                    <div class="student-email">${r.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="score-badge ${badgeClass}">${r.score}/16</span></td>
+                        <td>${r.percentage}%</td>
+                        <td>${timeUsed}</td>
+                        <td>${date} ${time}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterResults() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allResults.filter(r => 
+                r.name.toLowerCase().includes(query) || 
+                r.email.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        }
+
+        function sortTable(column) {
+            sortDirection[column] = !sortDirection[column];
+            const dir = sortDirection[column] ? 1 : -1;
+
+            allResults.sort((a, b) => {
+                let valA, valB;
+                switch(column) {
+                    case 'name': valA = a.name; valB = b.name; break;
+                    case 'score': valA = a.score; valB = b.score; break;
+                    case 'percentage': valA = a.percentage; valB = b.percentage; break;
+                    case 'time': valA = a.timeUsed || 0; valB = b.timeUsed || 0; break;
+                    case 'date': valA = new Date(a.timestamp); valB = new Date(b.timestamp); break;
+                }
+                if (valA < valB) return -dir;
+                if (valA > valB) return dir;
+                return 0;
+            });
+            renderTable();
+        }
+
+        function showExportModal() {
+            document.getElementById('exportModal').classList.remove('hidden');
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.add('hidden');
+        }
+
+        function exportCSV() {
+            if (allResults.length === 0) {
+                alert('Nenhum resultado para exportar');
+                return;
+            }
+
+            const headers = ['Nome', 'Email', 'Nota', 'Total', 'Porcentagem', 'Tempo (min)', 'Data'];
+            const rows = allResults.map(r => [
+                r.name,
+                r.email,
+                r.score,
+                r.total,
+                r.percentage + '%',
+                Math.round((r.timeUsed || 0) / 60),
+                new Date(r.timestamp).toLocaleString('pt-BR')
+            ]);
+
+            const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+            downloadFile(csv, 'resultados_spa.csv', 'text/csv');
+            closeExportModal();
+        }
+
+        function exportJSON() {
+            if (allResults.length === 0) {
+                alert('Nenhum resultado para exportar');
+                return;
+            }
+            downloadFile(JSON.stringify(allResults, null, 2), 'resultados_spa.json', 'application/json');
+            closeExportModal();
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
